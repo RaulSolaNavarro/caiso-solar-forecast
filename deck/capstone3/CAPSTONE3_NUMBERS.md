@@ -106,3 +106,22 @@ Added 2026-11-26 (Brief 9, FAQ Decision D34). Every number here is a post-hoc ch
 | Fold spread | Ours 3.12% to 4.60% (sd 0.67); CAISO 2.67% to 6.20% (sd 1.62); ours lower than CAISO in 2 of 4 folds | `reports/evidence_fold_spread.csv` | We lead in the spring and winter folds; CAISO in summer and fall |
 | Error by hour, test | Our bias positive in every hour (+219 to +793 MW); we beat CAISO from 7 a.m. to 5 p.m. | `reports/evidence_error_by_hour.csv`, `evidence_error_by_hour.png` | CAISO is better at 6 a.m., 6 p.m. and 7 p.m. |
 | Backup against coverage | Ours needs less than same as 2 days ago from 76% coverage up; at 50%: 230 vs 0 MW; at 95%: 3,630 vs 4,790 MW | `reports/evidence_backup_curve.csv`, `evidence_backup_curve.png` | Today's fleet: 860M nameplate 2026-09, all CISO. The 90, 95 and 99% points equal `reserve_test.csv` |
+
+## Model comparison round (validation, potential basis)
+
+Added 2026-12-05 (Brief 10, FAQ Decision D35). Every number is validation round, potential basis (actual = EIA plus `curt_mwh`), on the 4,508 D27 common hours of the 4 D29 folds, unless it says delivered. The basis and the switch rule were committed before any model code (`reports/model_comparison_plan.md`, commit `2b9f718`). No model was scored on test, the frozen model and the hypotheses are unchanged, and the backup-power numbers on the potential basis were not computed (moved to Brief 11). Code: `src/comparison/`.
+
+| Number on slides | Value | Where it comes from | Plain caveat |
+|---|---|---|---|
+| Candidates compared | 6 families (ols, ridge, single tree, k nearest neighbors, random forest, HGB) x 2 targets (delivered, potential) = 12, plus the best without capacity | `reports/model_comparison_plan.md` | All on the same folds, hours and inner split |
+| Switch rule | Lower than the current model in at least 3 of 4 folds AND lower pooled by at least 0.15 points, potential basis; ties to the simpler model within 0.05 points | same | Written and committed before any model ran |
+| Winner | Random forest on potential output, without capacity: 2.90% pooled; folds 2.20, 2.85, 3.53, 3.18 | `reports/model_comparison_validation.csv`, `reports/model_comparison_decision.md` | Validation only; not yet tested |
+| Current model on the same basis | HGB on delivered output: 5.83%; folds 7.26, 3.55, 4.64, 7.76 | same | It was trained on delivered output, so on this basis it misses every curtailed MW (bias -922 MW); most of the gap is the change of target |
+| Like for like on the potential target | Random forest 2.90% against HGB 3.13%, lower in 4 of 4 folds | same | This is the fair model-against-model comparison |
+| CAISO on the same basis | 2.75% pooled (as published and adjusted are the same forecast here) | same | CAISO still leads by 0.15 points; we are lower in folds 1 and 4 only. Partly by construction: CAISO measures curtailment against its own forecast (D27) |
+| Where the gain is | Curtailed hours 8.19% to 2.70% (2,164 h); not curtailed 3.66% to 3.08% (2,344 h); spring 9.12% to 2.62% | `reports/model_comparison_validation.csv` (breakdown rows) | Current model against the winner; curtailed = `curt_mwh` above 1% of `capacity_mw` (D30) |
+| Winner on delivered output | 4.44% against CAISO 4.51%; bias +763 MW against CAISO +761 MW | same, `basis` = delivered | Forecasting potential output gives back the delivered-basis lead over CAISO |
+| Best model on delivered output | Random forest on delivered output 3.86% against HGB 4.02% | same | Not chosen: the basis is potential |
+| Winner against the hypotheses as written (delivered) | H1 skill 0.321 (bar 0.30); H5 P95 overshoot 3,745 vs 4,169 MW, 10.2% lower (bar 20%) | same | Validation only. On the potential basis P95 is 48.2% lower (1,887 vs 3,642 MW). `hypotheses.md` unchanged; which basis applies is open for Brief 11 |
+| Potential target check | `cf_pot` max 0.949, never above 1 or below delivered; 58 of 9,187 fit rows dropped (clock-change days) | `reports/model_comparison_target_check.csv` | Training and validation fit rows only |
+| Effect of removing capacity (random forest) | 2.90% against 2.96% with it, lower in 2 of 4 folds | `reports/model_comparison_validation.csv` | Small; D34 found 0.31 points for HGB on delivered output |

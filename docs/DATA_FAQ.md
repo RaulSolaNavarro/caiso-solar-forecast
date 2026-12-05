@@ -272,7 +272,7 @@ Each entry says what we found, what we did, and where it stands. Counts come fro
 
 ### Decision log
 
-D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are written only from what `PULL_LOG.md`, `docs/DATA_PULL_BRIEF.md`, Q3.3 and `src/data_pull/` record. Where those files do not record the options or their pros and cons, the entry says so. D14 to D25 are processing decisions the team agreed on 2026-11-07 (Raúl). D26 and D27 were written down with the processing scripts in `src/processing/` on the same day (Raúl). D28 to D30 were made with the modeling code in `src/modeling/` on 2026-11-07 (Raúl), on training and validation days only. D31 records the frozen model and the one test run (2026-11-07); D32 the check of its 2 timing assumptions (2026-11-07). D33 sets the price behind the dollar figures (2026-11-14). D34 records the post-hoc evidence checks for Capstone 3 (2026-11-26), on validation folds and saved predictions only. Every entry has the same 5 headings.
+D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are written only from what `PULL_LOG.md`, `docs/DATA_PULL_BRIEF.md`, Q3.3 and `src/data_pull/` record. Where those files do not record the options or their pros and cons, the entry says so. D14 to D25 are processing decisions the team agreed on 2026-11-07 (Raúl). D26 and D27 were written down with the processing scripts in `src/processing/` on the same day (Raúl). D28 to D30 were made with the modeling code in `src/modeling/` on 2026-11-07 (Raúl), on training and validation days only. D31 records the frozen model and the one test run (2026-11-07); D32 the check of its 2 timing assumptions (2026-11-07). D33 sets the price behind the dollar figures (2026-11-14). D34 records the post-hoc evidence checks for Capstone 3 (2026-11-26), on validation folds and saved predictions only. D35 records the model comparison round on the potential basis (2026-12-05), on validation folds only. Every entry has the same 5 headings.
 
 | ID | Decision | Date | Link |
 |---|---|---|---|
@@ -310,6 +310,7 @@ D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are w
 | D32 | Checking the timing assumptions behind the 10 a.m. rule | 2026-11-07 | [D32](#d32-checking-the-timing-assumptions-behind-the-10-am-rule) |
 | D33 | Price behind the dollar figures: $39 per MWh, CAISO 2025 average day-ahead | 2026-11-14 | [D33](#d33-price-behind-the-dollar-figures) |
 | D34 | Post-hoc evidence checks: curtailment split, bootstrap, input groups, overfitting, diagnostics | 2026-11-26 | [D34](#d34-post-hoc-evidence-checks-for-capstone-3) |
+| D35 | Model comparison round on the potential basis: 6 families x 2 targets, switch rule written first; random forest on potential output wins | 2026-12-05 | [D35](#d35-model-comparison-round-on-the-potential-basis) |
 
 #### D1 Compressed file names
 
@@ -1051,6 +1052,58 @@ What was not done, and why:
 
 Next steps (not done): a future model should drop or replace `capacity_mw` (for example by a time trend handled outside the trees) and be judged on new data, since the test set is spent.
 
+Note: the model comparison round that followed is in Decision D35.
+
+#### D35 Model comparison round on the potential basis
+
+**What issue did we identify?**
+Three things, from Raúl's review while preparing the final deck:
+1. Our target is delivered output (EIA, after curtailment), but CAISO forecasts what the sun can supply before curtailment. On the test hours we lead CAISO on delivered output (4.43% against 5.85%, D31), but on potential output, EIA plus `curt_mwh`, CAISO leads (3.54% against our 5.84%; the 5.84% is from Brief 10, not from a committed file). The H2 secondary margin compares our delivered-basis error with 1.25 x CAISO's potential-basis error, so it is not like for like.
+2. Curtailment is an operator decision that moves with demand and prices, not weather: 24.0% of solar in April 2026 (D31); Brief 10 gives 7.6% over the window, and on the 9,187 training and validation fit rows it is 6.8% of potential output **[Checked]** (`reports/model_comparison_target_check.csv`). A weather model trained on delivered output learns it, which may explain part of the +494 MW test bias **[Unverified]**.
+3. The course (Chapters 5 and 7, Lectures 4 and 6) expects candidate models compared on the same validation folds. We compared 3 families (D30); Capstone 1 promised "linear" and "random forest or gradient boosting".
+
+**How did we identify it?**
+Raúl's review, written up as `briefs/10_model_comparison.md` (2026-12-05), from the D31 test results and the D34 curtailment split.
+
+**Why is it an issue?**
+Judging a model on delivered output rewards it for learning the operator's curtailment rather than the weather, and puts it on a different target from CAISO's forecast. Choosing among 3 families is a thinner comparison than the course expects.
+
+**What are our options?**
+- Option A: keep the frozen model (D31) and the delivered basis. Pros: no work; the test result stands as reported. Cons: the comparison with CAISO stays not like for like; few candidates.
+- Option B: a comparison round on the validation folds only, judged on potential output, with the basis and a switch rule written down and committed before any model code; the winner frozen and tested in a later brief. Pros: matches what CAISO forecasts and what the course asks; the test set is not read. Cons: `curt_mwh` is partly circular (D27); the test set is already spent (D31, D34).
+- Option C: also score the candidates on the test set. Pros: test evidence for each. Cons: breaks D31; choosing on test makes the score look better than a real forecast would.
+
+**Which course of action will we use?**
+Option B (Raúl, 2026-12-05). **[Our call]** Written before any code ran, in `reports/model_comparison_plan.md` (commit `2b9f718`):
+- Basis: potential output, actual = `eia_mw + curt_mwh` (`actual_adjusted`, D27), on the D27 common hours of the 4 D29 folds (4,508 hours).
+- Switch rule: a challenger replaces the incumbent only if its potential-basis nMAE is lower in at least 3 of 4 folds AND lower pooled by at least 0.15 points. The incumbent is HGB trained on delivered output; in the round it is `hgb_del`, the same recipe refitted per fold with settings from the inner split (the frozen model is fitted on all 763 days and cannot be scored on its own training folds).
+- Ties: simplicity order ols, ridge, tree, knn, rf, hgb; among qualifying candidates the lowest pooled, unless a simpler qualifying candidate is within 0.05 points of it.
+- Candidates: 6 families, each on 2 targets, delivered (`cf`, `<family>_del`) and potential (`cf_pot = (eia_mw + curt_mwh) / capacity_mw`, `<family>_pot`): ols; ridge (`RIDGE_ALPHAS`); a single decision tree (depth 3, 5, 8, 12; leaf 20, 40, 100); k nearest neighbors (k 5, 10, 20, 50; uniform or distance); random forest, 300 trees (depth 8, 12, none; leaf 5, 20, 40; features 0.33 or 1.0); HGB (`HGB_GRID` and `tune_hgb`). All use the 20 D28 features, the D29 folds, settings chosen on the inner split only, seed 0, predictions clipped to 0 to 1 of capacity. Median fill fitted on the training rows for ols, ridge and knn; trees, forests and HGB take blanks as they are. Then the best of the 12 refitted without `capacity_mw` (`<best>_nocap`, from D34), judged by the same rule.
+
+Results **[Checked]** (2026-12-05, `src/comparison/`; `reports/model_comparison_target_check.csv`, `reports/model_comparison_validation.csv`, `reports/model_comparison_decision.md`). Every number is validation round, potential basis, unless it says delivered.
+- Reproduction: HGB delivered 4.02% (folds 4.60, 3.12, 3.91, 4.47), ridge 4.70%, CAISO as published 4.51%, CAISO against EIA plus `curt_mwh` 2.75%, all within 0.01 points; the refitted HGB and ridge equal the saved D30 predictions in every hour.
+- Target check (Task A): 58 of 9,187 fit rows have `curt_mwh` blank (the 5 clock-change days, D22) and are dropped from potential-target training. `curt_mwh` is above 0 in 90.7% of hours and above 1% of capacity in 48.2%. `cf_pot`: median 0.590, 99th percentile 0.815, max 0.949; never above 1 and never below `cf`. Its correlation with clear-sky sunshine is 0.882 against 0.865 for `cf`, higher in curtailed months (up to +0.048, April 2026).
+- Leaderboard, pooled potential nMAE: CAISO 2.75% (published and adjusted are the same forecast and score the same, checked); `rf_pot_nocap` 2.90%; `rf_pot` 2.96%; `hgb_pot` 3.13%; `tree_pot` 3.42%; `ols_pot` 4.26%; `ridge_pot` 4.30%; `knn_pot` 4.56%; `rf_del` 5.51%; `tree_del` 5.58%; incumbent `hgb_del` 5.83%; `ols_del` 6.19%; `ridge_del` 6.26%; `knn_del` 6.94%; persistence D-2 7.75%; climatology 8.34%.
+- Verdict: 8 of 12 challengers qualify (every potential-target model except knn, and `rf_del`). The winner is `rf_pot_nocap`, the random forest trained on potential output without `capacity_mw`: 2.90% against 5.83%, lower in 4 of 4 folds (2.20, 2.85, 3.53, 3.18 against 7.26, 3.55, 4.64, 7.76). No simpler qualifying candidate is within 0.05 points. The incumbent does not stay.
+- Where the gain is: curtailed hours (`curt_mwh` above 1% of capacity) 8.19% to 2.70%; hours without curtailment 3.66% to 3.08%; spring 9.12% to 2.62%.
+
+How to read it (unfavorable points, not softened):
+- The rule mostly measures the change of target. Trained on delivered output, the incumbent misses every curtailed MW on the potential basis (bias -922 MW), so every potential-target model clears 0.15 points easily. Like for like, the random forest still beats HGB on the potential target: `rf_pot_nocap` 2.90% against `hgb_pot` 3.13%, lower in 4 of 4 folds.
+- CAISO stays ahead on the chosen basis: 2.75% against 2.90% pooled; the winner is lower in folds 1 and 4 (2.20 against 2.24, 3.18 against 3.28) and higher in folds 2 and 3 (2.85 against 2.56, 3.53 against 3.03). Part of CAISO's edge on this basis is by construction (D27).
+- On delivered output the winner gives back our lead: 4.44% against CAISO's 4.51%, bias +763 MW against CAISO's +761 MW. The best delivered-basis model is `rf_del` (3.86% against HGB's 4.02%), not chosen because the basis is potential.
+- The hypotheses (`reports/hypotheses.md`) are scored on delivered output. On that basis in validation the winner would pass H1 only narrowly (skill 0.321 against 0.30) and fail H5 (P95 overshoot 3,745 MW against persistence D-2's 4,169 MW, 10.2% lower where the rule needs 20%); on the potential basis it is 48.2% lower (1,887 against 3,642 MW). `hypotheses.md` and every verdict are unchanged.
+- Dropping `capacity_mw` helps the forest only slightly: 2.90% against 2.96%, lower in 2 of 4 folds.
+- The chosen forest settings differ by fold (mostly unlimited depth with leaves of 5), so fixed settings must be chosen on the final inner split before any test run.
+
+What was not done, and why:
+- No model was scored on test, and `final_test.py` was not run (D31; Brief 10). The frozen model, `reports/final_model_spec.md`, `reports/hypotheses.md` and every `reports/final_*` file are unchanged.
+- Task C of Brief 10 (backup power on the potential basis, from the saved test predictions) was skipped (Raúl, 2026-12-05): the winner changes the final model, so backup power moves to Brief 11. `reports/evidence_reserve_potential.csv` was not written.
+- No new data pull; the round uses `hourly_table.parquet` as built for D27 to D34.
+- The potential target and basis rest on `curt_mwh`, which is partly circular: CAISO measures curtailment against its own forecast (D27). The choice of basis is a team decision, not a finding that it is the right one.
+- No grid was cut; the random forest took about 2 minutes per target.
+
+Limit for Brief 11: the test dates (2026-04-10 to 2026-10-17) have been scored once (D31), and that result is part of why this round exists. A test of the winner on the same dates is therefore not a fresh holdout. How Brief 11 handles this is open (see Open items).
+
 ### Open items
 
 | Item | Status | Needed from |
@@ -1071,6 +1124,7 @@ Next steps (not done): a future model should drop or replace `capacity_mw` (for 
 | Are EIA's D-2 hourly values published by 10 a.m. Pacific on D-1? | Checked in D32: verified with a limit (no revisions since our pull; first-publication values and time not measurable) | |
 | Is `curt_mwh` above 0 in nearly every daylight hour real? (94% of scored validation hours; every scored hour from 2026-01, when the source switches to the daily report) | Breakdowns use a 1% of capacity threshold (D30); cause open | Team |
 | Does `capacity_mw` hurt the model? | Checked on validation folds in D34: removing it lowers nMAE by 0.31 points and it behaves like a date; frozen model not refit; effect on the test bias not checked | New data |
+| Can the D35 winner be tested on the spent test dates, and on which basis is each hypothesis scored? | Open: the test dates were scored once (D31) and shaped D35; H1 to H5 are written on delivered output | Raúl, Brief 11 |
 
 ---
 

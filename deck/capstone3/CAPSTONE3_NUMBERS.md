@@ -2,7 +2,9 @@
 
 Written 2026-11-07, after the one test run (`python -m src.modeling.final_test --final-test`, code version `c242a1c`, frozen spec `reports/final_model_spec.md`). Test numbers come from `reports/final_results_test.csv` (2,457 daylight hours on 187 days, Pacific dates 2026-04-10 to 2026-10-17, the D27 common hours). Validation numbers come from `reports/model_results_validation.csv` (4,508 hours on 374 days, the folds of FAQ Decision D29). Errors are divided by EIA 860M monthly nameplate, all CISO (D18, D19). Our model is the gradient-boosted tree model (HGB, D30). The test set was scored once.
 
-## Headline
+Labels (added 2026-12-05, Brief 11): sections headed "Round 1" describe the round-1 model (HGB on delivered output, D31) and stay as written. "Model comparison round" is Brief 10 (D35, validation only). "Round 2: final model v2" is the final model and its one test run (D36). Round 1 and round 2 scored the same 2,457 test hours.
+
+## Round 1: Headline
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -21,7 +23,7 @@ Written 2026-11-07, after the one test run (`python -m src.modeling.final_test -
 | MAPE, test | 10.2% | `hgb`, `mape_pct` | Only hours above 5% of capacity. Not used to rank |
 | Hours and days scored | 2,457 hours, 187 days | `final_test.py` output | Daylight, outside the 129-hour weather gap (D17), with every reference forecast present (D27) |
 
-## The 5 hypotheses (`reports/hypotheses.md`)
+## Round 1: The 5 hypotheses (`reports/hypotheses.md`)
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -31,7 +33,7 @@ Written 2026-11-07, after the one test run (`python -m src.modeling.final_test -
 | H4 clouds are where the error lives | Supported: 5.90% at 60-100% cloud vs 3.80% at 0-10% (+2.10 points) | groups `cloud_d2=60-100`, `cloud_d2=0-10` | Only 133 test hours in the cloudiest bucket |
 | H5 it shrinks the reserve | Supported: P95 overshoot 3,557 MW vs 4,638 MW, -23.3% (target -20%) | `hgb`, `p95_overshoot_mw`, `p95_vs_persistence_d2_pct` | Validation showed -51.2%; the test margin is much smaller |
 
-## Clouds (chart `nmae_by_cloud.png`, data `reports/capstone3_nmae_by_cloud.csv`)
+## Round 1: Clouds (chart `nmae_by_cloud.png`, data `reports/capstone3_nmae_by_cloud.csv`)
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -40,7 +42,7 @@ Written 2026-11-07, after the one test run (`python -m src.modeling.final_test -
 | Same as 2 days ago by cloud | 5.78%, 8.46%, 8.39%, 14.10% | same | |
 | Rise from clear to cloudy | ours +2.1, CAISO +4.3, same as 2 days ago +8.3 points | 60-100 minus 0-10 | |
 
-## Months (chart `nmae_by_month.png`, data `reports/capstone3_nmae_by_month.csv`)
+## Round 1: Months (chart `nmae_by_month.png`, data `reports/capstone3_nmae_by_month.csv`)
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -48,7 +50,7 @@ Written 2026-11-07, after the one test run (`python -m src.modeling.final_test -
 | Our error, winter months (validation) | Dec 2025 4.2, Jan 2026 3.8, Feb 2026 4.9% | `model_results_validation.csv`, `pooled`, `month=` | Winter was checked only in validation. March 2025 has only 3 validation days (36 hours) |
 | Spring is hardest | Spring test 6.34% vs validation 4.95% | `test_vs_validation.csv`, `season=spring` | Curtailment in April and May 2026 was much higher than a year earlier (24.0% and 20.7% vs 13.2% and 6.6%) |
 
-## Reserve (chart `reserve_p95.png`; `src/modeling/reserve.py`, `reports/reserve_test.csv`)
+## Round 1: Reserve (chart `reserve_p95.png`; `src/modeling/reserve.py`, `reports/reserve_test.csv`)
 
 All MW for today's fleet use the share of capacity times EIA 860M nameplate 2026-09, all CISO, 26,034.5 MW.
 
@@ -60,7 +62,7 @@ All MW for today's fleet use the share of capacity times EIA 860M nameplate 2026
 | 90 and 99 of 100 hours, our model | about 2,650 MW and 5,740 MW | `P90`, `P99` | The 99 figure rests on about 25 hours |
 | Value size | 2.83 points, about 3.0 TWh and $117 million a year | `reserve_test.csv`, `value_sizing`: (7.268 - 4.435) x 1.06 TWh and x $41.3 million per point | From `deck/capstone2/CAPSTONE2_NUMBERS.md` ($39 per MWh, CAISO's 2025 average day-ahead price, D33). A size, not a savings promise |
 
-## Sample days (chart `sample_days.png`, data `reports/capstone3_sample_days.csv`)
+## Round 1: Sample days (chart `sample_days.png`, data `reports/capstone3_sample_days.csv`)
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -68,7 +70,7 @@ All MW for today's fleet use the share of capacity times EIA 860M nameplate 2026
 | Partly cloudy day | Sep 23, 2026: cloud 17%, our error 4.5% | same | Median-error day, 10-60% cloud |
 | Cloudy day | Apr 25, 2026: cloud 80%, our error 4.5% | same | Median-error day, above 60% cloud |
 
-## Test against validation (`reports/test_vs_validation.csv`, `python -m src.modeling.test_vs_validation`)
+## Round 1: Test against validation (`reports/test_vs_validation.csv`, `python -m src.modeling.test_vs_validation`)
 
 | Number on slides | Value | Where it comes from | Plain caveat |
 |---|---|---|---|
@@ -77,7 +79,7 @@ All MW for today's fleet use the share of capacity times EIA 860M nameplate 2026
 | Same as 2 days ago, validation vs test | 6.60% vs 7.27% (+0.67) | same | Summer 2026 was harder for it than summer 2025 (6.51% vs 3.67%) |
 | Comparisons above 0.5 points | 141 of 231 | `above_0_5` | Many are small groups (single hours or months) |
 
-## Evidence checks (post-hoc)
+## Round 1: Evidence checks (post-hoc)
 
 Added 2026-11-26 (Brief 9, FAQ Decision D34). Every number here is a post-hoc check, not a pre-registered test. Validation numbers use the 4,508 validation hours (out-of-fold); test numbers come from the saved predictions of the one test run. No model was refitted or scored on test, and no verdict changed. Code: `src/evidence/`. Curtailed means `curt_mwh` above 1% of `capacity_mw` (D30). Charts: `deck/capstone3/figures/evidence_*.png`.
 
@@ -106,3 +108,47 @@ Added 2026-11-26 (Brief 9, FAQ Decision D34). Every number here is a post-hoc ch
 | Fold spread | Ours 3.12% to 4.60% (sd 0.67); CAISO 2.67% to 6.20% (sd 1.62); ours lower than CAISO in 2 of 4 folds | `reports/evidence_fold_spread.csv` | We lead in the spring and winter folds; CAISO in summer and fall |
 | Error by hour, test | Our bias positive in every hour (+219 to +793 MW); we beat CAISO from 7 a.m. to 5 p.m. | `reports/evidence_error_by_hour.csv`, `evidence_error_by_hour.png` | CAISO is better at 6 a.m., 6 p.m. and 7 p.m. |
 | Backup against coverage | Ours needs less than same as 2 days ago from 76% coverage up; at 50%: 230 vs 0 MW; at 95%: 3,630 vs 4,790 MW | `reports/evidence_backup_curve.csv`, `evidence_backup_curve.png` | Today's fleet: 860M nameplate 2026-09, all CISO. The 90, 95 and 99% points equal `reserve_test.csv` |
+
+## Model comparison round (validation, potential basis)
+
+Added 2026-12-05 (Brief 10, FAQ Decision D35). Every number is validation round, potential basis (actual = EIA plus `curt_mwh`), on the 4,508 D27 common hours of the 4 D29 folds, unless it says delivered. The basis and the switch rule were committed before any model code (`reports/model_comparison_plan.md`, commit `2b9f718`). No model was scored on test, the frozen model and the hypotheses are unchanged, and the backup-power numbers on the potential basis were not computed (moved to Brief 11). Code: `src/comparison/`.
+
+| Number on slides | Value | Where it comes from | Plain caveat |
+|---|---|---|---|
+| Candidates compared | 6 families (ols, ridge, single tree, k nearest neighbors, random forest, HGB) x 2 targets (delivered, potential) = 12, plus the best without capacity | `reports/model_comparison_plan.md` | All on the same folds, hours and inner split |
+| Switch rule | Lower than the current model in at least 3 of 4 folds AND lower pooled by at least 0.15 points, potential basis; ties to the simpler model within 0.05 points | same | Written and committed before any model ran |
+| Winner | Random forest on potential output, without capacity: 2.90% pooled; folds 2.20, 2.85, 3.53, 3.18 | `reports/model_comparison_validation.csv`, `reports/model_comparison_decision.md` | Validation only; not yet tested |
+| Current model on the same basis | HGB on delivered output: 5.83%; folds 7.26, 3.55, 4.64, 7.76 | same | It was trained on delivered output, so on this basis it misses every curtailed MW (bias -922 MW); most of the gap is the change of target |
+| Like for like on the potential target | Random forest 2.90% against HGB 3.13%, lower in 4 of 4 folds | same | This is the fair model-against-model comparison |
+| CAISO on the same basis | 2.75% pooled (as published and adjusted are the same forecast here) | same | CAISO still leads by 0.15 points; we are lower in folds 1 and 4 only. Partly by construction: CAISO measures curtailment against its own forecast (D27) |
+| Where the gain is | Curtailed hours 8.19% to 2.70% (2,164 h); not curtailed 3.66% to 3.08% (2,344 h); spring 9.12% to 2.62% | `reports/model_comparison_validation.csv` (breakdown rows) | Current model against the winner; curtailed = `curt_mwh` above 1% of `capacity_mw` (D30) |
+| Winner on delivered output | 4.44% against CAISO 4.51%; bias +763 MW against CAISO +761 MW | same, `basis` = delivered | Forecasting potential output gives back the delivered-basis lead over CAISO |
+| Best model on delivered output | Random forest on delivered output 3.86% against HGB 4.02% | same | Not chosen: the basis is potential |
+| Winner against the hypotheses as written (delivered) | H1 skill 0.321 (bar 0.30); H5 P95 overshoot 3,745 vs 4,169 MW, 10.2% lower (bar 20%) | same | Validation only. On the potential basis P95 is 48.2% lower (1,887 vs 3,642 MW). `hypotheses.md` unchanged; which basis applies is open for Brief 11 |
+| Potential target check | `cf_pot` max 0.949, never above 1 or below delivered; 58 of 9,187 fit rows dropped (clock-change days) | `reports/model_comparison_target_check.csv` | Training and validation fit rows only |
+| Effect of removing capacity (random forest) | 2.90% against 2.96% with it, lower in 2 of 4 folds | `reports/model_comparison_validation.csv` | Small; D34 found 0.31 points for HGB on delivered output |
+
+## Round 2: final model v2
+
+Added 2026-12-05 (Brief 11, FAQ Decision D36). Final model v2: random forest on potential output without `capacity_mw` (`rf_pot_nocap`; `reports/final_model_spec_v2.md`), frozen in commit `aaf4319` and tested once on the same 2,457 test hours as round 1 (`python -m src.comparison.final_test_v2 --final-test-v2`). Potential basis: actual = EIA + `curt_mwh` (primary, decides the hypotheses). Delivered basis: actual = EIA. Same as 2 days ago is the delivered-output guess on both bases. The test dates were scored once in round 1, so this is a second look, not a fresh holdout. Charts: `deck/capstone3/figures/v2_*.png`, data `reports/v2_*.csv`. Code: `src/comparison/`.
+
+| Number on slides | Value | Basis | Where it comes from | Plain caveat |
+|---|---|---|---|---|
+| Final model v2, test error | 3.29% | potential | `reports/final_results_test_v2.csv` | Round 2, scored once |
+| CAISO day-ahead, test error | 3.54% | potential | same | Partly circular: CAISO measures curtailment against its own forecast (D27) |
+| Lead over CAISO, test | +0.26 points; 95% interval -0.01 to +0.52 (single days), +0.001 to +0.64 (7-day blocks); final lower in 96.9% and 97.6% of draws | potential | `reports/v2_bootstrap.csv` | Borderline: not clearly distinguishable from zero |
+| Lead over CAISO by season, test | Spring -0.48 (CAISO better), summer +0.46, fall +0.63 points | potential | same | Spring interval -0.95 to -0.03 (single days); summer and fall above zero in both versions |
+| Final model v2 and CAISO, delivered output | 6.13% against 5.85%; CAISO better by 0.28 points (-0.61 to +0.06) | delivered | `reports/v2_test_table.csv`, `reports/v2_bootstrap.csv` | On what was delivered, CAISO and same as yesterday (5.51%) beat v2; round 1 scored 4.43% here |
+| Round-1 model on the potential basis | 5.84% | potential | `reports/v2_test_table.csv` | From saved round-1 predictions, descriptive |
+| Bias, test | -53 MW (potential); +1,293 MW (delivered; forecast too high in 78% of hours) | both | `reports/v2_test_table.csv`, `reports/v2_bias.csv` | v2 forecasts output before curtailment, so it is too high against delivered output whenever solar is turned down |
+| H1 skill vs same as 2 days ago | 0.642 (supported) | potential | `reports/hypotheses_v2.md` | 0.134 on delivered output |
+| H2 within 1.25 x CAISO | 3.29% vs 4.43% and 6.13% vs 7.32% (supported) | both | same | Margins +1.14 (+0.85 to +1.44) and +1.18 (+0.76 to +1.63) points |
+| H3 forest beats straight line | 3.29% vs 4.68% (supported) | potential | same | 6.13% vs 6.46% delivered |
+| H4 cloudy days harder | 6.56% vs 2.24% (supported) | potential | same | 8.00% vs 5.46% delivered |
+| H5 worst over-forecast smaller | 2,221 vs 3,689 MW P95 overshoot, -39.8% (supported) | potential | same | Delivered: 5,584 vs 4,638 MW, +20.4%, worse than same as 2 days ago |
+| Backup for today's fleet, 95% of hours | v2 2,260 MW; CAISO 1,980; same as 2 days ago 3,700 | potential | `reports/reserve_test_v2.csv` | EIA 860M nameplate 2026-09, all CISO (26,034.5 MW). CAISO needs less than v2 |
+| Backup for today's fleet, 95% of hours | v2 5,770 MW; CAISO 5,890; same as 2 days ago 4,790 | delivered | same | Same as 2 days ago needs the least on delivered output |
+| Dollar size vs same as 2 days ago | 6.30 points, about $260 million (potential); 1.13 points, about $47 million (delivered) | both | same, `value_sizing` rows | D33 constants ($41.3 million per point); a size, not a savings promise; no dollar figure against CAISO |
+| Training, validation and test error | 1.60%, 2.90%, 3.29% | potential | `reports/v2_evidence_fit_gap.csv` | Training is the frozen model in-sample on 9,129 rows; validation is the pooled fold models |
+| Cost of removing day-2 weather | +3.04 points (5.94% vs 2.90%) | potential | `reports/v2_evidence_input_groups.csv` | Validation folds; time and sun +0.23; recent output +0.01 |
+| Fold spread | v2 2.20% to 3.53% (sd 0.57); CAISO 2.24% to 3.28% (sd 0.46); v2 lower in 2 of 4 folds | potential | `reports/v2_evidence_fold_spread.csv` | Validation folds |

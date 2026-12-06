@@ -46,6 +46,8 @@ Web links open in your browser. File links (PowerPoint, PDF, Markdown) open on G
 | Task 2 memo | Data source list and access plan. | [docs/BUS9430_Task2_Data_Source_List_and_Access_Plan.docx](docs/BUS9430_Task2_Data_Source_List_and_Access_Plan.docx) |
 | Project plan | The team plan, task list and risk register (Google Sheet, team access). | [Open the sheet](https://docs.google.com/spreadsheets/d/1j9riW3-3rDPhrW06x4MkVA4tCawg1OwqKfDuPlwNWjc/edit) |
 
+Models and results notebook (read-only, runs in about a minute): [notebooks/Capstone3_Models_and_Results.ipynb](notebooks/Capstone3_Models_and_Results.ipynb)
+
 ## The business problem
 
 California's grid operator, CAISO, plans tomorrow's power supply today. Bids close at 10:00 a.m. Pacific the day before, and the market results come out at about 1:00 p.m. Solar is a large share of that plan, and how much it delivers depends on tomorrow's weather.

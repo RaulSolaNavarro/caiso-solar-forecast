@@ -19,11 +19,11 @@ Validation numbers: Brief 10 out-of-fold predictions (`reports/model_comparison_
 
 | ID | Hypothesis | Test pass rule (potential basis) | Validation number, potential | Validation number, delivered | Validation verdict | Test verdict |
 |---|---|---|---|---|---|---|
-| H1 | Weather adds value | RMSE skill against persistence D-2 at least 0.30 | 0.637 (folds 0.685, 0.530, 0.586, 0.694) | 0.321 (folds 0.046, 0.499, 0.537, 0.313), reported | Supported | |
-| H2 | Close to the pros | Primary: nMAE at most 1.25 x CAISO's, potential basis (published = adjusted here). Secondary: nMAE at most 1.25 x CAISO as published, both scored against delivered output. Supported if both hold, partly supported if only one holds | Primary: 2.90% vs 3.44% (1.25 x 2.75%), met; met in 4 of 4 folds | Secondary: 4.44% vs 5.63% (1.25 x 4.51%), met; met in 4 of 4 folds | Supported | |
-| H3 | Forest beats the straight-line model | nMAE below `ridge_pot`'s pooled | 2.90% vs 4.30%; lower in 4 of 4 folds | 4.44% vs 5.09%, reported | Supported | |
-| H4 | Clouds are where the error lives | nMAE in the 60 to 100% day-2 cloud bucket higher than in the 0 to 10% bucket (direction only; size reported) | 4.09% vs 2.37% (+1.72 points) | 4.80% vs 4.03% (+0.77 points), reported | Supported | |
-| H5 | It shrinks the reserve | P95 overshoot at least 20% below persistence D-2's | 1,887 MW vs 3,642 MW (-48.2%) | 3,745 MW vs 4,169 MW (-10.2%), reported | Supported | |
+| H1 | Weather adds value | RMSE skill against persistence D-2 at least 0.30 | 0.637 (folds 0.685, 0.530, 0.586, 0.694) | 0.321 (folds 0.046, 0.499, 0.537, 0.313), reported | Supported | **Supported**: 0.642 (delivered 0.134, below 0.30) |
+| H2 | Close to the pros | Primary: nMAE at most 1.25 x CAISO's, potential basis (published = adjusted here). Secondary: nMAE at most 1.25 x CAISO as published, both scored against delivered output. Supported if both hold, partly supported if only one holds | Primary: 2.90% vs 3.44% (1.25 x 2.75%), met; met in 4 of 4 folds | Secondary: 4.44% vs 5.63% (1.25 x 4.51%), met; met in 4 of 4 folds | Supported | **Supported**: primary met, 3.29% vs 4.43% (1.25 x 3.54%); secondary met, 6.13% vs 7.32% (1.25 x 5.85%) |
+| H3 | Forest beats the straight-line model | nMAE below `ridge_pot`'s pooled | 2.90% vs 4.30%; lower in 4 of 4 folds | 4.44% vs 5.09%, reported | Supported | **Supported**: 3.29% vs 4.68% (delivered 6.13% vs 6.46%) |
+| H4 | Clouds are where the error lives | nMAE in the 60 to 100% day-2 cloud bucket higher than in the 0 to 10% bucket (direction only; size reported) | 4.09% vs 2.37% (+1.72 points) | 4.80% vs 4.03% (+0.77 points), reported | Supported | **Supported**: 6.56% vs 2.24% (+4.32 points) (delivered 8.00% vs 5.46%, +2.54) |
+| H5 | It shrinks the reserve | P95 overshoot at least 20% below persistence D-2's | 1,887 MW vs 3,642 MW (-48.2%) | 3,745 MW vs 4,169 MW (-10.2%), reported | Supported | **Supported**: 2,221 MW vs 3,689 MW (-39.8%) (delivered 5,584 MW vs 4,638 MW, +20.4%: above persistence D-2) |
 
 ## Stated before the test
 

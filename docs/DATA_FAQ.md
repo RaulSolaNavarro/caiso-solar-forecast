@@ -305,7 +305,7 @@ D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are w
 | D27 | Scoring: normalized MAE, 4 reference forecasts, one common set of hours | 2026-11-07 | [D27](#d27-scoring-definitions) |
 | D28 | Model features and the 10 a.m. rule: day-2 weather, EIA lags of 48 h or more | 2026-11-07 | [D28](#d28-model-features-and-the-10-am-rule) |
 | D29 | Validation folds: 4 blocks, the last one Dec 27 to Apr 9 so winter is one fold | 2026-11-07 | [D29](#d29-validation-folds) |
-| D30 | Model families: gradient-boosted trees carried forward, ridge dropped | 2026-11-07 | [D30](#d30-model-families-kept-and-dropped) |
+| D30 | Model families: gradient-boosted trees carried forward, ridge dropped (round 1; replaced in D35 and D36) | 2026-11-07 | [D30](#d30-model-families-kept-and-dropped) |
 | D31 | Frozen model and the one test run | 2026-11-07 | [D31](#d31-frozen-model-and-the-one-test-run) |
 | D32 | Checking the timing assumptions behind the 10 a.m. rule | 2026-11-07 | [D32](#d32-checking-the-timing-assumptions-behind-the-10-am-rule) |
 | D33 | Price behind the dollar figures: $39 per MWh, CAISO 2025 average day-ahead | 2026-11-14 | [D33](#d33-price-behind-the-dollar-figures) |
@@ -924,7 +924,7 @@ How to read the result **[Checked]**: the lead over CAISO as published comes fro
 
 `reports/model_results_validation.csv` holds every score by model, fold, month, season, Pacific hour, day-2 cloud cover and curtailment. Per-hour predictions are in `data/processed/oof_predictions.parquet` (not committed). When D30 was made, the test set had not been scored by any model.
 
-Note: the frozen model and its one test run are in Decision D31.
+Note: the frozen model and its one test run are in Decision D31. The trees were the round-1 model; the model comparison round (D35) replaced them, and the new model was tested as round 2 (D36).
 
 #### D31 Frozen model and the one test run
 
@@ -948,7 +948,7 @@ Result, 2,457 test hours on 187 days (`reports/final_results_test.csv`): our mod
 
 Surprises **[Checked]**: (1) The model over-forecasts on test (bias +494 MW, against -186 MW in validation), most in April and May 2026 (+1,009 and +1,223 MW), when curtailment was 24.0% and 20.7% of solar against 13.2% and 6.6% a year earlier. Our model's spring error rose from 4.95% to 6.34%. Why the bias also appears in hours without curtailment (+508 MW) is not known **[Unverified]**. (2) The reserve gain shrank: P95 overshoot 23.3% below persistence D-2 on test, against 51.2% in validation. (3) CAISO as published did much worse on test than in validation (5.85% against 4.51%; 12.1% in spring), again in curtailed months. (4) Our pooled error moved by only 0.41 points, but 141 of 231 comparisons by group move by more than 0.5 points (`reports/test_vs_validation.csv`). Reserve estimate: `src/modeling/reserve.py` and `reports/reserve_test.csv`; deck numbers: `deck/capstone3/CAPSTONE3_NUMBERS.md`.
 
-Note: the 2 timing assumptions behind the frozen model were checked after the test run, without changing the model or rescoring; see Decision D32.
+Note: the 2 timing assumptions behind the frozen model were checked after the test run, without changing the model or rescoring; see Decision D32. This was the round-1 model and test; the final model was replaced in Decision D35 and tested as round 2 in Decision D36.
 
 #### D32 Checking the timing assumptions behind the 10 a.m. rule
 
@@ -1139,7 +1139,7 @@ Result **[Checked]** (one run, 2026-12-05, commit `aaf4319`, 2,457 D27 common te
 Post-hoc checks on the saved predictions **[Checked]** (`reports/v2_*.csv`, `reports/reserve_test_v2.csv`; charts `deck/capstone3/figures/v2_*.png`):
 - Day-block bootstrap (10,000 draws, seed 0), CAISO minus final, potential basis: +0.26 points, 95% interval -0.01 to +0.52 with single days (final lower in 96.9% of draws), +0.001 to +0.64 with 7-day blocks (97.6%). The lead over CAISO is borderline and not clearly distinguishable from zero. By season: spring -0.48 (-0.95 to -0.03, CAISO better), summer +0.46 (+0.08 to +0.81), fall +0.63 (+0.003 to +1.26). Delivered basis: -0.28 (-0.61 to +0.06), CAISO better in 94.9% of draws. H2 margins: +1.14 (+0.85 to +1.44) potential, +1.18 (+0.76 to +1.63) delivered. In 7-day-block season subsets, 2 spring and 4 fall draws of 10,000 had no hours in that season and were dropped.
 - Backup for today's fleet (EIA 860M nameplate 2026-09, all CISO, 26,034.5 MW), 90, 95 and 99% of daylight hours: potential basis, final model 1,240, 2,260 and 4,250 MW; CAISO 1,040, 1,980 and 3,770; persistence D-2 1,830, 3,700 and 8,340. Delivered basis: final model 4,240, 5,770 and 8,020; CAISO 4,260, 5,890 and 8,290; persistence D-2 3,230, 4,790 and 8,470 (CAISO and persistence D-2 equal `reports/reserve_test.csv`).
-- Dollar size (D33, $41.3 million per point), persistence D-2 minus the final model: 6.30 points, about $260 million a year (potential); 1.13 points, about $47 million (delivered). Persistence D-2 is the delivered-output guess in both cases. No dollar figure against CAISO.
+- Dollar size (D33, $41.3 million per point), persistence D-2 minus the final model: 6.30 points, about $260 million a year (potential); 1.13 points, about $47 million (delivered). The $260 million is inflated: persistence D-2 repeats delivered output, so it cannot see solar that was turned down, and on the potential basis every turned-down MW counts as its miss. That makes it an easy bar to beat. On delivered output, where both are scored against what was produced, the gap is 1.13 points, about $47 million. No dollar figure against CAISO.
 - Bias by month, potential basis: -1,124 MW in April 2026 rising to +450 MW in October 2026.
 
 Evidence refresh on the validation folds **[Checked]** (`reports/v2_evidence_*.csv`, potential basis, post-hoc): removing day-2 weather costs 3.04 points (5.94%), time and sun 0.23, recent output 0.01. Training-mean baseline 20.89%, one-split tree 10.90%. Top single inputs by variance of `cf_pot` removed: day-2 direct normal irradiance 0.741, direct radiation 0.738, GHI 0.731. The frozen model scores 1.60% in-sample, 2.90% pooled validation (fold models) and 3.29% on test. On the final inner split, unseen-day error falls with depth to 3.34% at depth 8 and is flat after (3.300% at 12, 3.303% unlimited) while the learned-day error keeps falling (1.56% at 12). Fold spread 2.20% to 3.53% (sd 0.57) against CAISO's 2.24% to 3.28% (sd 0.46); lower than CAISO in 2 of 4 folds, than `ridge_pot` and persistence D-2 in 4 of 4.

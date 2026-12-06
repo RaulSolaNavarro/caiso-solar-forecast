@@ -10,8 +10,10 @@ Web links open in your browser. File links (PowerPoint, PDF, Markdown) open on G
 
 | Title | What it is | Open |
 |---|---|---|
-| Capstone 3, 6-minute deck | The deck we present on Dec 14, 2026 (Models and Results). 8 slides, all 5 of us speaking: how we tested, the one test run, the five verdicts, clouds, backup power, limits. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone3/Capstone3_Deck_6min.html) · [PowerPoint](deck/capstone3/Capstone3_Deck_6min.pptx) · [PDF](deck/capstone3/Capstone3_Deck_6min.pdf) |
-| Capstone 3, backup slides | 12 slides for the question period after the talk: three sample days, error by month, practice runs against the test, why CAISO adjusted is partly circular, the 20 inputs, backup power detail, the dollar figure, limits and sources. Use them to answer questions, not to present. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone3/Capstone3_Backup.html) · [PowerPoint](deck/capstone3/Capstone3_Backup.pptx) · [PDF](deck/capstone3/Capstone3_Backup.pdf) |
+| Capstone 3, 6-minute deck, round 2 (current) | The deck we present on Dec 14, 2026 (Models and Results). 8 slides, all 5 of us speaking; speaker names and timing are in the notes: business issue and hypotheses, how validation picked the model, the scoreboard, the five verdicts, clouds, backup power and dollars, limits. | [PowerPoint](deck/capstone3/Capstone3_Deck_6min_round2.pptx) · [PDF](deck/capstone3/Capstone3_Deck_6min_round2.pdf) |
+| Capstone 3, backup slides, round 2 (current) | 19 slides for the question period: model comparison, round 1 against the final model, both yardsticks, bootstrap ranges, bias, inputs, overfitting, backup power, dollar size, the saved-first sequence, limits and sources. Use them to answer questions, not to present. | [PowerPoint](deck/capstone3/Capstone3_Backup_round2.pptx) · [PDF](deck/capstone3/Capstone3_Backup_round2.pdf) |
+| Capstone 3, 6-minute deck, Round 1 (superseded, kept as history) | The round-1 version (gradient-boosted trees, commit `c242a1c`): how we tested, the one test run, the five verdicts, clouds, backup power, limits. Current version: the round-2 rows above. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone3/Capstone3_Deck_6min.html) · [PowerPoint](deck/capstone3/Capstone3_Deck_6min.pptx) · [PDF](deck/capstone3/Capstone3_Deck_6min.pdf) |
+| Capstone 3, backup slides, Round 1 (superseded, kept as history) | The round-1 version. Current version: the round-2 rows above. 12 slides for the question period after the talk: three sample days, error by month, practice runs against the test, why CAISO adjusted is partly circular, the 20 inputs, backup power detail, the dollar figure, limits and sources. Use them to answer questions, not to present. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone3/Capstone3_Backup.html) · [PowerPoint](deck/capstone3/Capstone3_Backup.pptx) · [PDF](deck/capstone3/Capstone3_Backup.pdf) |
 | Capstone 2, 6-minute deck | The 7-slide deck we present on Nov 16: the business problem, the data we pulled, how we prepare it, what the data shows, quality and delivery risks. Speaker names and timing are in the notes. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone2/short/) · [PowerPoint](deck/capstone2/short/Capstone2_Deck_6min.pptx) · [PDF](deck/capstone2/short/Capstone2_Deck_6min.pdf) |
 | Capstone 2, full deck | The 20-slide version with a Q&A backup section (extra solar, grid protection, why solar and not demand, what a solar miss is worth), the data dictionary and sources. Use it to answer questions, not to present. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/capstone2/) · [PowerPoint](deck/capstone2/Capstone2_Deck.pptx) · [PDF](deck/capstone2/Capstone2_Deck.pdf) |
 | Capstone 1, 6-minute deck | The issue-selection deck we presented on Oct 19. | [Web](https://raulsolanavarro.github.io/caiso-solar-forecast/deck/short/) · [PDF](deck/short/Capstone1_6min_deck.pdf) |
@@ -45,6 +47,8 @@ Web links open in your browser. File links (PowerPoint, PDF, Markdown) open on G
 | Task 1 memo | Problem statement and success metrics. | [docs/BUS9430_Task1_Problem_Statement_and_Success_Metrics.docx](docs/BUS9430_Task1_Problem_Statement_and_Success_Metrics.docx) |
 | Task 2 memo | Data source list and access plan. | [docs/BUS9430_Task2_Data_Source_List_and_Access_Plan.docx](docs/BUS9430_Task2_Data_Source_List_and_Access_Plan.docx) |
 | Project plan | The team plan, task list and risk register (Google Sheet, team access). | [Open the sheet](https://docs.google.com/spreadsheets/d/1j9riW3-3rDPhrW06x4MkVA4tCawg1OwqKfDuPlwNWjc/edit) |
+
+Models and results notebook (read-only, runs in about a minute): [notebooks/Capstone3_Models_and_Results.ipynb](notebooks/Capstone3_Models_and_Results.ipynb)
 
 ## The business problem
 
@@ -142,8 +146,36 @@ These scores were used to choose the model before the test set was touched; the 
 - Their lead over CAISO as published comes from spring and curtailed hours: CAISO forecasts output before curtailment, EIA measures it after. In hours without curtailment CAISO scores 2.97% and the trees 3.58%.
 - Respecting the 10 a.m. rule costs about 0.15 points (4.02% against 3.87% with day-1 weather).
 - Details, per fold and by season, hour, cloud cover and curtailment: `reports/model_results_validation.csv`, FAQ Decisions D28 to D30. Re-run: `python -m src.modeling.score_models`.
+- The gradient-boosted trees above were the round-1 model. The model comparison round (FAQ Decision D35, validation only) replaced them with a random forest on potential output; its test results are in "Results on the locked test set, round 2" below.
 
-## Results on the locked test set
+## Results on the locked test set, round 2 (current)
+
+Final model v2: random forest on potential output without `capacity_mw` (`rf_pot_nocap`; `reports/final_model_spec_v2.md`), frozen in commit `aaf4319` and tested once on the same 2,457 test hours as round 1 (FAQ Decision D36). Potential basis: actual = EIA + `curt_mwh` (primary, decides the hypotheses). Delivered basis: actual = EIA. The test dates were scored once in round 1, so this is a second look, not a fresh holdout. Every number below is copied from the "Round 2: final model v2" section of [deck/capstone3/CAPSTONE3_NUMBERS.md](deck/capstone3/CAPSTONE3_NUMBERS.md), which gives the source file of each.
+
+| Number | Value | Basis |
+|---|---|---|
+| Final model v2, test error | 3.29% | potential |
+| CAISO day-ahead, test error | 3.54% | potential |
+| Lead over CAISO, test | +0.26 points; 95% interval -0.01 to +0.52 (single days), +0.001 to +0.64 (7-day blocks). Borderline: not clearly distinguishable from zero | potential |
+| Final model v2 and CAISO, delivered output | 6.13% against 5.85%; CAISO better by 0.28 points (-0.61 to +0.06); round 1 scored 4.43% here | delivered |
+| Bias, test | -53 MW (potential); +1,293 MW (delivered; forecast too high in 78% of hours) | both |
+| Backup for today's fleet, 95% of hours | v2 2,260 MW; CAISO 1,980; same as 2 days ago 3,700 | potential |
+| Backup for today's fleet, 95% of hours | v2 5,770 MW; CAISO 5,890; same as 2 days ago 4,790 | delivered |
+
+| Hypothesis (`reports/hypotheses_v2.md`) | Test result | Verdict |
+|---|---|---|
+| H1 skill vs same as 2 days ago | 0.642 (potential); 0.134 on delivered output | Supported |
+| H2 within 1.25 x CAISO | 3.29% vs 4.43% and 6.13% vs 7.32% | Supported |
+| H3 forest beats straight line | 3.29% vs 4.68% (potential); 6.13% vs 6.46% delivered | Supported |
+| H4 cloudy days harder | 6.56% vs 2.24% (potential); 8.00% vs 5.46% delivered | Supported |
+| H5 worst over-forecast smaller | 2,221 vs 3,689 MW P95 overshoot, -39.8% (potential); delivered 5,584 vs 4,638 MW, +20.4%, worse than same as 2 days ago | Supported |
+
+- Dollar size against same as 2 days ago: 6.30 points, about $260 million (potential); 1.13 points, about $47 million (delivered). The $260 million is inflated: same as 2 days ago repeats delivered output, so it cannot see solar that was turned down, and on the potential basis every turned-down MW counts as its miss. That makes it an easy bar to beat. A size, not a savings promise; no dollar figure against CAISO.
+- Decks: [6-minute deck](deck/capstone3/Capstone3_Deck_6min_round2.pptx) and [backup slides](deck/capstone3/Capstone3_Backup_round2.pptx); notebook: [notebooks/Capstone3_Models_and_Results.ipynb](notebooks/Capstone3_Models_and_Results.ipynb).
+
+## Results on the locked test set, Round 1 (superseded, kept as history)
+
+Round 1 (superseded, kept as history). The current results are in "Results on the locked test set, round 2" above and in the "Round 2: final model v2" section of [deck/capstone3/CAPSTONE3_NUMBERS.md](deck/capstone3/CAPSTONE3_NUMBERS.md).
 
 The model, its settings and 5 hypotheses with pass rules were frozen and committed first (`reports/final_model_spec.md`, `reports/hypotheses.md`, commit `c242a1c`), then the test set was scored once (FAQ Decision D31). Test period: Pacific dates 2026-04-10 to 2026-10-17, 2,457 daylight hours on 187 days (D27 common hours, the 129-hour weather gap left out). It has no winter. Error is divided by EIA 860M monthly nameplate, all CISO. On these hours the nMAE targets are 7.32% (1.25 times CAISO as published, the headline) and 4.43% (1.25 times CAISO adjusted, partly circular because CAISO measures curtailment against its own forecast).
 
@@ -167,7 +199,7 @@ The model, its settings and 5 hypotheses with pass rules were frozen and committ
 
 - Our error rose from 4.02% in validation to 4.43% on test, mostly in April and May 2026, when far more solar was curtailed than a year earlier. The model forecast too high on average in the test half-year (+494 MW).
 - Backup to cover 95 of 100 daylight hours, for today's fleet (EIA 860M nameplate 2026-09, all CISO, 26,034.5 MW): about 3,630 MW with our forecast, 4,790 MW with persistence D-2 and 5,890 MW with CAISO as published (`reports/reserve_test.csv`).
-- Charts: `deck/capstone3/figures/`; every deck number with its source: `deck/capstone3/CAPSTONE3_NUMBERS.md`.
+- Charts: `deck/capstone3/figures/`; every deck number with its source: `deck/capstone3/CAPSTONE3_NUMBERS.md` (sections headed "Round 1").
 
 ## Repo layout
 

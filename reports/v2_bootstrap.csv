@@ -1,0 +1,69 @@
+basis,block_days,draws,seed,days,label,draws_used,subset,kind,comparison,hours,observed,ci_low,ci_high,share_final_lower
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Final model v2 (random forest, potential output)",2457,3.2863,2.9493,3.6531,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,CAISO day-ahead,2457,3.5435,3.2532,3.8523,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Same as 2 days ago,2457,9.5895,8.539,10.678,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Straight-line model (ridge, potential output)",2457,4.6818,4.3343,5.0552,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Same as yesterday (breaks the 10 a.m. rule),2457,8.5522,7.5665,9.5663,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Climatology (potential output),2457,6.05,5.4595,6.6967,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Round-1 model (HGB, delivered output)",2457,5.8374,5.368,6.3069,
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,CAISO day-ahead minus final model v2,2457,0.2572,-0.0135,0.5222,0.9687
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,Same as 2 days ago minus final model v2,2457,6.3032,5.2866,7.3562,1.0
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,"Straight-line model (ridge, potential output) minus final model v2",2457,1.3955,1.1914,1.6021,1.0
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,"Round-1 model (HGB, delivered output) minus final model v2",2457,2.5511,2.143,2.9687,1.0
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,spring,difference,CAISO day-ahead minus final model v2,633,-0.4757,-0.9467,-0.0313,0.0171
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,summer,difference,CAISO day-ahead minus final model v2,1274,0.4597,0.0765,0.8085,0.9895
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,fall,difference,CAISO day-ahead minus final model v2,550,0.6316,0.0031,1.2637,0.9753
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,not curtailed,difference,CAISO day-ahead minus final model v2,929,0.1292,-0.2782,0.5105,0.7476
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,curtailed,difference,CAISO day-ahead minus final model v2,1528,0.335,-0.0021,0.6638,0.9742
+potential,1,10000,0,187,"round 2, final model v2, potential basis",10000,all,h2_primary_margin,"1.25 x CAISO minus final model v2, potential basis (positive: met)",2457,1.143,0.8492,1.4411,1.0
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Final model v2 (random forest, potential output)",2457,6.1343,5.3776,6.9296,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,CAISO day-ahead,2457,5.8532,5.0585,6.6664,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Same as 2 days ago,2457,7.2677,6.4647,8.1107,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Straight-line model (ridge, potential output)",2457,6.4597,5.7737,7.1914,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Same as yesterday (breaks the 10 a.m. rule),2457,5.5094,4.8664,6.1966,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Climatology (potential output),2457,7.2958,6.3915,8.1957,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Round-1 model (HGB, delivered output)",2457,4.4348,3.9697,4.9228,
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,CAISO day-ahead minus final model v2,2457,-0.2811,-0.6095,0.0602,0.0506
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,Same as 2 days ago minus final model v2,2457,1.1334,0.1564,2.1252,0.9896
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,"Straight-line model (ridge, potential output) minus final model v2",2457,0.3254,0.0929,0.5458,0.9965
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,"Round-1 model (HGB, delivered output) minus final model v2",2457,-1.6995,-2.1836,-1.2335,0.0
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,spring,difference,CAISO day-ahead minus final model v2,633,0.5202,-0.2648,1.4429,0.8911
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,summer,difference,CAISO day-ahead minus final model v2,1274,-0.3408,-0.7033,-0.0023,0.0239
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,fall,difference,CAISO day-ahead minus final model v2,550,-1.0649,-1.7768,-0.3368,0.0028
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,not curtailed,difference,CAISO day-ahead minus final model v2,929,-0.0156,-0.4167,0.3694,0.4787
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,curtailed,difference,CAISO day-ahead minus final model v2,1528,-0.4424,-0.8799,0.0316,0.0322
+delivered,1,10000,0,187,"round 2, final model v2, delivered basis",10000,all,h2_secondary_margin,"1.25 x CAISO minus final model v2, delivered basis (positive: met)",2457,1.1823,0.7595,1.627,1.0
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Final model v2 (random forest, potential output)",2457,3.2863,2.7407,3.6956,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,CAISO day-ahead,2457,3.5435,3.0611,4.0275,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Same as 2 days ago,2457,9.5895,7.8561,11.3193,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Straight-line model (ridge, potential output)",2457,4.6818,4.0909,5.2122,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Same as yesterday (breaks the 10 a.m. rule),2457,8.5522,6.919,10.1742,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,Climatology (potential output),2457,6.05,5.2883,6.8053,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,model_nmae,"Round-1 model (HGB, delivered output)",2457,5.8374,4.9063,6.6551,
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,CAISO day-ahead minus final model v2,2457,0.2572,0.001,0.6421,0.9755
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,Same as 2 days ago minus final model v2,2457,6.3032,4.8012,7.9453,1.0
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,"Straight-line model (ridge, potential output) minus final model v2",2457,1.3955,1.1698,1.6864,1.0
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,difference,"Round-1 model (HGB, delivered output) minus final model v2",2457,2.5511,1.7777,3.3356,1.0
+potential,7,10000,0,187,"round 2, final model v2, potential basis",9998,spring,difference,CAISO day-ahead minus final model v2,633,-0.4757,-0.9577,0.2603,0.141
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,summer,difference,CAISO day-ahead minus final model v2,1274,0.4597,0.0277,0.8703,0.9815
+potential,7,10000,0,187,"round 2, final model v2, potential basis",9996,fall,difference,CAISO day-ahead minus final model v2,550,0.6316,0.0524,1.2596,0.9811
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,not curtailed,difference,CAISO day-ahead minus final model v2,929,0.1292,-0.2832,0.6057,0.7855
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,curtailed,difference,CAISO day-ahead minus final model v2,1528,0.335,-0.0272,0.8811,0.9669
+potential,7,10000,0,187,"round 2, final model v2, potential basis",10000,all,h2_primary_margin,"1.25 x CAISO minus final model v2, potential basis (positive: met)",2457,1.143,0.8269,1.5899,1.0
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Final model v2 (random forest, potential output)",2457,6.1343,4.683,7.5339,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,CAISO day-ahead,2457,5.8532,4.373,7.3958,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Same as 2 days ago,2457,7.2677,6.0993,8.3732,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Straight-line model (ridge, potential output)",2457,6.4597,5.2207,7.7361,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Same as yesterday (breaks the 10 a.m. rule),2457,5.5094,4.6928,6.2795,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,Climatology (potential output),2457,7.2958,5.8071,8.69,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,model_nmae,"Round-1 model (HGB, delivered output)",2457,4.4348,3.7348,5.0885,
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,CAISO day-ahead minus final model v2,2457,-0.2811,-0.6872,0.2606,0.1662
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,Same as 2 days ago minus final model v2,2457,1.1334,-0.2673,2.5924,0.9426
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,"Straight-line model (ridge, potential output) minus final model v2",2457,0.3254,0.0191,0.6961,0.9803
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,difference,"Round-1 model (HGB, delivered output) minus final model v2",2457,-1.6995,-2.6133,-0.784,0.0
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",9998,spring,difference,CAISO day-ahead minus final model v2,633,0.5202,-0.9274,2.0343,0.7642
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,summer,difference,CAISO day-ahead minus final model v2,1274,-0.3408,-0.789,0.1101,0.071
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",9996,fall,difference,CAISO day-ahead minus final model v2,550,-1.0649,-1.81,-0.087,0.0125
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,not curtailed,difference,CAISO day-ahead minus final model v2,929,-0.0156,-0.4177,0.4615,0.5753
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,curtailed,difference,CAISO day-ahead minus final model v2,1528,-0.4424,-1.011,0.2739,0.1172
+delivered,7,10000,0,187,"round 2, final model v2, delivered basis",10000,all,h2_secondary_margin,"1.25 x CAISO minus final model v2, delivered basis (positive: met)",2457,1.1823,0.5611,1.9604,0.9999

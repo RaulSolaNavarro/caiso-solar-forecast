@@ -1,0 +1,8 @@
+max_depth,min_samples_leaf,max_features,inner_fit_rows,inner_val_rows,inner_fit_nmae_pct,inner_val_nmae_pct,frozen,label
+2,5,1.0,8273,846,6.1343,6.447,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+3,5,1.0,8273,846,4.4934,4.9456,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+4,5,1.0,8273,846,3.5035,4.1654,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+6,5,1.0,8273,846,2.6514,3.5346,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+8,5,1.0,8273,846,2.1371,3.3413,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+12,5,1.0,8273,846,1.5557,3.3004,True,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"
+None,5,1.0,8273,846,1.4454,3.3034,False,"round 2, final model v2, validation folds (post-hoc check), potential target, final inner split"

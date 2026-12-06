@@ -1,0 +1,9 @@
+model,basis,fold1,fold2,fold3,fold4,mean,min,max,std_sample,folds_final_lower,label
+rf_pot_nocap,potential,2.1986,2.8546,3.534,3.1828,2.9425,2.1986,3.534,0.5682,,"round 2, final model v2, validation folds (post-hoc check), potential basis"
+ridge_pot,potential,3.3557,3.3301,5.5215,5.3435,4.3877,3.3301,5.5215,1.2087,4.0,"round 2, final model v2, validation folds (post-hoc check), potential basis"
+caiso_published,potential,2.2446,2.5643,3.0271,3.2829,2.7797,2.2446,3.2829,0.4644,2.0,"round 2, final model v2, validation folds (post-hoc check), potential basis"
+persistence_d2,potential,8.0737,5.1029,7.6085,10.3744,7.7899,5.1029,10.3744,2.1613,4.0,"round 2, final model v2, validation folds (post-hoc check), potential basis"
+rf_pot_nocap,delivered,5.6023,2.9518,3.7746,5.3586,4.4218,2.9518,5.6023,1.2716,,"round 2, final model v2, validation folds (post-hoc check), delivered basis"
+ridge_pot,delivered,6.0461,3.3395,5.6072,5.483,5.119,3.3395,6.0461,1.2106,4.0,"round 2, final model v2, validation folds (post-hoc check), delivered basis"
+caiso_published,delivered,6.1965,2.6731,3.5831,5.4229,4.4689,2.6731,6.1965,1.6232,2.0,"round 2, final model v2, validation folds (post-hoc check), delivered basis"
+persistence_d2,delivered,6.5663,4.6982,7.2402,8.1622,6.6667,4.6982,8.1622,1.4663,4.0,"round 2, final model v2, validation folds (post-hoc check), delivered basis"

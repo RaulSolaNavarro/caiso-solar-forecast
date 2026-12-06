@@ -272,7 +272,7 @@ Each entry says what we found, what we did, and where it stands. Counts come fro
 
 ### Decision log
 
-D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are written only from what `PULL_LOG.md`, `docs/DATA_PULL_BRIEF.md`, Q3.3 and `src/data_pull/` record. Where those files do not record the options or their pros and cons, the entry says so. D14 to D25 are processing decisions the team agreed on 2026-11-07 (Raúl). D26 and D27 were written down with the processing scripts in `src/processing/` on the same day (Raúl). D28 to D30 were made with the modeling code in `src/modeling/` on 2026-11-07 (Raúl), on training and validation days only. D31 records the frozen model and the one test run (2026-11-07); D32 the check of its 2 timing assumptions (2026-11-07). D33 sets the price behind the dollar figures (2026-11-14). D34 records the post-hoc evidence checks for Capstone 3 (2026-11-26), on validation folds and saved predictions only. D35 records the model comparison round on the potential basis (2026-12-05), on validation folds only. Every entry has the same 5 headings.
+D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are written only from what `PULL_LOG.md`, `docs/DATA_PULL_BRIEF.md`, Q3.3 and `src/data_pull/` record. Where those files do not record the options or their pros and cons, the entry says so. D14 to D25 are processing decisions the team agreed on 2026-11-07 (Raúl). D26 and D27 were written down with the processing scripts in `src/processing/` on the same day (Raúl). D28 to D30 were made with the modeling code in `src/modeling/` on 2026-11-07 (Raúl), on training and validation days only. D31 records the frozen model and the one test run (2026-11-07); D32 the check of its 2 timing assumptions (2026-11-07). D33 sets the price behind the dollar figures (2026-11-14). D34 records the post-hoc evidence checks for Capstone 3 (2026-11-26), on validation folds and saved predictions only. D35 records the model comparison round on the potential basis (2026-12-05), on validation folds only. D36 records the frozen final model v2, its pre-registered hypotheses and its one test run (2026-12-05). Every entry has the same 5 headings.
 
 | ID | Decision | Date | Link |
 |---|---|---|---|
@@ -311,6 +311,7 @@ D1 to D13 were made while pulling the data (2026-10-27 and 2026-10-28) and are w
 | D33 | Price behind the dollar figures: $39 per MWh, CAISO 2025 average day-ahead | 2026-11-14 | [D33](#d33-price-behind-the-dollar-figures) |
 | D34 | Post-hoc evidence checks: curtailment split, bootstrap, input groups, overfitting, diagnostics | 2026-11-26 | [D34](#d34-post-hoc-evidence-checks-for-capstone-3) |
 | D35 | Model comparison round on the potential basis: 6 families x 2 targets, switch rule written first; random forest on potential output wins | 2026-12-05 | [D35](#d35-model-comparison-round-on-the-potential-basis) |
+| D36 | Final model v2 frozen and tested once on the potential basis (round 2): 3.29% against CAISO's 3.54%, all 5 hypotheses supported on the potential basis | 2026-12-05 | [D36](#d36-final-model-v2-and-its-one-test-run) |
 
 #### D1 Compressed file names
 
@@ -1104,6 +1105,56 @@ What was not done, and why:
 
 Limit for Brief 11: the test dates (2026-04-10 to 2026-10-17) have been scored once (D31), and that result is part of why this round exists. A test of the winner on the same dates is therefore not a fresh holdout. How Brief 11 handles this is open (see Open items).
 
+Note: resolved in Decision D36, which also records the frozen v2 model and its one test run.
+
+#### D36 Final model v2 and its one test run
+
+**What issue did we identify?**
+D35 chose a new final model on the validation folds, `rf_pot_nocap` (random forest on potential output, EIA plus `curt_mwh`, without `capacity_mw`). It had to be frozen with its settings and hypotheses before any test row was read, then scored once. Two questions were open (D35, Open items): whether the test dates, already scored once by the round-1 model (D31), could be used again, and on which basis each hypothesis is scored, since H1 to H5 of `reports/hypotheses.md` are written on delivered output.
+
+**How did we identify it?**
+The D35 verdict and Raúl's brief `briefs/11_final_model_v2.md` (2026-12-05).
+
+**Why is it an issue?**
+Settings or hypotheses chosen after seeing test results would make the reported score look better than a real day-ahead forecast. Scoring a potential-output model on delivered output, or the reverse, mixes targets (D35).
+
+**What are our options?**
+- Option A: freeze the v2 model, settings and a new set of hypotheses with their basis declared, commit them, run the test once on the same test dates, and label it a second look. Pros: the model is judged once, by rules written first; the round-1 result stays as it was. Cons: the test dates are not a fresh holdout.
+- Option B: keep the round-1 model as final and report D35 as validation evidence only. Pros: the test set stays scored once. Cons: the final model would be the one D35's pre-registered rule replaced.
+- Option C: wait for new data after 2026-10-17. Pros: a fresh holdout. Cons: no new data pull in this project; not available before the deliverable.
+
+**Which course of action will we use?**
+Option A (Raúl, 2026-12-05). **[Our call]**
+- The winner is chosen on validation only, by a rule written first (`reports/model_comparison_plan.md`, commit `2b9f718`; D35). The test is a second look on dates that were scored once in D31, and every test number is labeled "round 2, final model v2".
+- H1 to H5 are scored on the potential basis with the delivered basis reported beside them, declared in `reports/hypotheses_v2.md` before the test. Persistence D-2 is the delivered-output guess on both bases. The round-1 hypotheses, verdicts and results (`reports/hypotheses.md`, `reports/final_results_test.csv`, `reports/reserve_test.csv`, D31) are unchanged and are not re-opened.
+- Frozen in commit `aaf4319` (`reports/final_model_spec_v2.md`, `reports/hypotheses_v2.md`, `src/comparison/final_test_v2.py`). Settings chosen on the round-1 inner split (76 days from 2026-01-24): 300 trees, `max_depth` 12, `min_samples_leaf` 5, `max_features` 1.0, seed 0 (inner nMAE 3.300%; the next 2 settings scored 3.302% and 3.303%, close to a tie, and a second dry run reproduced the choice). `ridge_pot` alpha 100. Training: 9,129 fit rows on 763 days with `curt_mwh` present; 19 features. Climatology uses the potential target.
+- Guards checked before the commit **[Checked]**: the script refuses a second run, uncommitted or untracked frozen files, a spec line that differs from the script, and settings that differ from the frozen ones; each was triggered without the test flag.
+
+Result **[Checked]** (one run, 2026-12-05, commit `aaf4319`, 2,457 D27 common test hours on 187 days; `reports/final_results_test_v2.csv`):
+- Potential basis: final model 3.29%, CAISO 3.54%, `ridge_pot` 4.68%, climatology 6.05%, persistence D-1 8.55%, persistence D-2 9.59%; round-1 HGB 5.84% (from its saved round-1 predictions). Bias -53 MW against CAISO's -322 MW. RMSE skill against persistence D-2 0.642 against CAISO's 0.647.
+- Delivered basis: final model 6.13%, CAISO 5.85%, persistence D-1 5.51%, `ridge_pot` 6.46%, persistence D-2 7.27%, round-1 HGB 4.43%. Bias +1,293 MW; too high in 78% of hours.
+- Verdicts (`reports/hypotheses_v2.md`): H1 supported (skill 0.642; delivered 0.134). H2 supported (primary 3.29% vs 4.43%, 1.25 x 3.54%; secondary, delivered, 6.13% vs 7.32%, 1.25 x 5.85%). H3 supported (3.29% vs 4.68%). H4 supported (6.56% vs 2.24% in the 60 to 100% and 0 to 10% cloud buckets). H5 supported (P95 overshoot 2,221 MW vs 3,689 MW, -39.8%; delivered +20.4%, worse than persistence D-2).
+- By season, potential basis, final against CAISO: spring 3.87% vs 3.39%, summer 2.98% vs 3.44%, fall 3.33% vs 3.96%.
+
+Post-hoc checks on the saved predictions **[Checked]** (`reports/v2_*.csv`, `reports/reserve_test_v2.csv`; charts `deck/capstone3/figures/v2_*.png`):
+- Day-block bootstrap (10,000 draws, seed 0), CAISO minus final, potential basis: +0.26 points, 95% interval -0.01 to +0.52 with single days (final lower in 96.9% of draws), +0.001 to +0.64 with 7-day blocks (97.6%). The lead over CAISO is borderline and not clearly distinguishable from zero. By season: spring -0.48 (-0.95 to -0.03, CAISO better), summer +0.46 (+0.08 to +0.81), fall +0.63 (+0.003 to +1.26). Delivered basis: -0.28 (-0.61 to +0.06), CAISO better in 94.9% of draws. H2 margins: +1.14 (+0.85 to +1.44) potential, +1.18 (+0.76 to +1.63) delivered. In 7-day-block season subsets, 2 spring and 4 fall draws of 10,000 had no hours in that season and were dropped.
+- Backup for today's fleet (EIA 860M nameplate 2026-09, all CISO, 26,034.5 MW), 90, 95 and 99% of daylight hours: potential basis, final model 1,240, 2,260 and 4,250 MW; CAISO 1,040, 1,980 and 3,770; persistence D-2 1,830, 3,700 and 8,340. Delivered basis: final model 4,240, 5,770 and 8,020; CAISO 4,260, 5,890 and 8,290; persistence D-2 3,230, 4,790 and 8,470 (CAISO and persistence D-2 equal `reports/reserve_test.csv`).
+- Dollar size (D33, $41.3 million per point), persistence D-2 minus the final model: 6.30 points, about $260 million a year (potential); 1.13 points, about $47 million (delivered). Persistence D-2 is the delivered-output guess in both cases. No dollar figure against CAISO.
+- Bias by month, potential basis: -1,124 MW in April 2026 rising to +450 MW in October 2026.
+
+Evidence refresh on the validation folds **[Checked]** (`reports/v2_evidence_*.csv`, potential basis, post-hoc): removing day-2 weather costs 3.04 points (5.94%), time and sun 0.23, recent output 0.01. Training-mean baseline 20.89%, one-split tree 10.90%. Top single inputs by variance of `cf_pot` removed: day-2 direct normal irradiance 0.741, direct radiation 0.738, GHI 0.731. The frozen model scores 1.60% in-sample, 2.90% pooled validation (fold models) and 3.29% on test. On the final inner split, unseen-day error falls with depth to 3.34% at depth 8 and is flat after (3.300% at 12, 3.303% unlimited) while the learned-day error keeps falling (1.56% at 12). Fold spread 2.20% to 3.53% (sd 0.57) against CAISO's 2.24% to 3.28% (sd 0.46); lower than CAISO in 2 of 4 folds, than `ridge_pot` and persistence D-2 in 4 of 4.
+
+Unfavorable points, not softened:
+- On delivered output, what was actually produced, the v2 model is worse than round 1 (6.13% against 4.43%), worse than CAISO (5.85%) and worse than persistence D-1 (5.51%), and its worst over-forecasts need more backup than persistence D-2. It answers a different question (output before curtailment) and should not be presented as better at delivered output.
+- On the potential basis the lead over CAISO is 0.26 points and its interval touches zero; CAISO is better in spring and needs less backup at every coverage shown.
+- The test is a second look at dates already used once.
+
+What was not done, and why:
+- No other new model was scored on test; only the final model, `ridge_pot` and the references (Brief 11).
+- `final_test_v2.py` ran once and will not run again; `final_test.py` was not run.
+- No new data pull; no deck or PDF was rebuilt (Raúl updates the Google Slides).
+- The curtailment series stays partly circular (D27).
+
 ### Open items
 
 | Item | Status | Needed from |
@@ -1124,7 +1175,7 @@ Limit for Brief 11: the test dates (2026-04-10 to 2026-10-17) have been scored o
 | Are EIA's D-2 hourly values published by 10 a.m. Pacific on D-1? | Checked in D32: verified with a limit (no revisions since our pull; first-publication values and time not measurable) | |
 | Is `curt_mwh` above 0 in nearly every daylight hour real? (94% of scored validation hours; every scored hour from 2026-01, when the source switches to the daily report) | Breakdowns use a 1% of capacity threshold (D30); cause open | Team |
 | Does `capacity_mw` hurt the model? | Checked on validation folds in D34: removing it lowers nMAE by 0.31 points and it behaves like a date; frozen model not refit; effect on the test bias not checked | New data |
-| Can the D35 winner be tested on the spent test dates, and on which basis is each hypothesis scored? | Open: the test dates were scored once (D31) and shaped D35; H1 to H5 are written on delivered output | Raúl, Brief 11 |
+| Can the D35 winner be tested on the spent test dates, and on which basis is each hypothesis scored? | Resolved in D36: the winner is chosen on validation only by a rule written first; the test is a second look on dates that were scored once in D31 and is labeled that way; H1 to H5 are scored on the potential basis with the delivered basis reported beside them, declared in `reports/hypotheses_v2.md` before the test | |
 
 ---
 
